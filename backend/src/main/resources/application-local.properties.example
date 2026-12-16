@@ -1,0 +1,4 @@
+spring.datasource.url=jdbc:postgresql://localhost:5432/mentor_platform
+spring.datasource.username=postgres
+spring.datasource.password=change_me
+jwt.secret=generate_with__openssl_rand_-base64_32

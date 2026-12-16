@@ -1,0 +1,12 @@
+# IDE
+.idea/
+*.iml
+
+# Secrets
+backend/src/main/resources/application-local.properties
+.env
+
+# Build / deps
+target/
+node_modules/
+dist/
