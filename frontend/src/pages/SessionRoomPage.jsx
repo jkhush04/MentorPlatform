@@ -1,0 +1,50 @@
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { sessionApi } from "../api/sessionApi";
+import { errorMessage } from "../utils/errors";
+
+export default function SessionRoomPage() {
+  const { id } = useParams();
+  const { user } = useAuth();
+  const [session, setSession] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    sessionApi.get(id).then((res) => setSession(res.data)).catch((e) => setError(errorMessage(e)));
+  }, [id]);
+
+  const act = (fn) =>
+    fn(id).then((res) => setSession(res.data)).catch((e) => setError(errorMessage(e)));
+
+  if (error) return <div className="page"><p className="error">{error}</p></div>;
+  if (!session) return <div className="page"><p>Loading...</p></div>;
+
+  const isMentor = user.role === "MENTOR";
+
+  return (
+    <div className="room-wrap">
+      <div className="room-header">
+        <strong>{session.title}</strong>
+        <span>Status: {session.status}</span>
+        <span>Student: {session.student ? session.student.name : "not joined yet"}</span>
+        {isMentor && (
+          <span>Invite link: {window.location.origin}/join/{session.inviteCode}</span>
+        )}
+        {isMentor && session.status === "CREATED" && (
+          <button onClick={() => act(sessionApi.start)}>Start</button>
+        )}
+        {session.status !== "ENDED" && (
+          <button onClick={() => act(sessionApi.end)}>End</button>
+        )}
+      </div>
+
+      <div className="room">
+        <div className="panel editor">Code Editor (Monaco) coming soon</div>
+        <div className="panel chat">Chat</div>
+        <div className="panel exec">Execution of code</div>
+        <div className="panel video">Video</div>
+      </div>
+    </div>
+  );
+}
