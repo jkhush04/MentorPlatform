@@ -108,7 +108,11 @@ public class SessionService {
 @Transactional
     public SessionResponse end(UUID userId, UUID  sessionId){
           Session session= findSession(sessionId);
-          requireParticipant(session, userId);
+          //requireParticipant(session, userId);
+
+    if (!session.getMentor().getId().equals(userId)) {
+        throw new ForbiddenException("Only the mentor can end the session");
+    }
 
         if(session.getStatus() == SessionStatus.ENDED){
             throw new BadRequestException("Session has already ended.");

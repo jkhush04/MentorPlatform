@@ -34,7 +34,7 @@ export default function SessionRoomPage() {
         {isMentor && session.status === "CREATED" && (
           <button onClick={() => act(sessionApi.start)}>Start</button>
         )}
-        {session.status !== "ENDED" && (
+        {isMentor && session.status !== "ENDED" && (
           <button onClick={() => act(sessionApi.end)}>End</button>
         )}
       </div>
