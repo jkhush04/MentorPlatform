@@ -136,6 +136,11 @@ public class SessionService {
         return sessionRepository.findById(sessionId).orElseThrow(() -> new NotFoundException("Session not found"));
     }
 
+    public Session requireParticipantAccess(UUID userId, UUID sessionId) {
+        Session session = findSession(sessionId);
+        requireParticipant(session, userId);
+        return session;
+    }
 
     private void requireParticipant(Session session, UUID userId) {
         boolean isMentor = session.getMentor().getId().equals(userId);
