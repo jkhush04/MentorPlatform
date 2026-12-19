@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { sessionApi } from "../api/sessionApi";
 import { errorMessage } from "../utils/errors";
+import CodeEditorPanel from "../components/room/CodeEditorPanel";
 
 export default function SessionRoomPage() {
   const { id } = useParams();
@@ -40,7 +41,13 @@ export default function SessionRoomPage() {
       </div>
 
       <div className="room">
-        <div className="panel editor">Code Editor (Monaco) coming soon</div>
+       <div className="panel editor">
+         <CodeEditorPanel
+           sessionId={session.id}
+           userName={user.name}
+           readOnly={session.status === "ENDED"}
+         />
+       </div>
         <div className="panel chat">Chat</div>
         <div className="panel exec">Execution of code</div>
         <div className="panel video">Video</div>

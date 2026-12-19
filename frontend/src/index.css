@@ -27,3 +27,10 @@ button { padding: 8px 14px; cursor: pointer; }
 .chat { grid-area: chat; }
 .exec { grid-area: exec; }
 .video { grid-area: video; }
+
+.panel.editor { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+.editor-panel { display: flex; flex-direction: column; height: 100%; }
+.editor-status { padding: 4px 10px; font-size: 12px; background: #eef0f3; }
+.editor-body { flex: 1; min-height: 0; }
+.yRemoteSelection { background-color: rgba(250, 129, 0, 0.35); }
+.yRemoteSelectionHead { border-left: 2px solid orange; }
