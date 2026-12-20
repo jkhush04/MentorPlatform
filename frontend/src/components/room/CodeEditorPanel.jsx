@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Editor from "@monaco-editor/react";
 import * as Y from "yjs";
 import { WebsocketProvider } from "y-websocket";
@@ -10,6 +10,11 @@ import { sessionApi } from "../../api/sessionApi";
 export default function CodeEditorPanel({ sessionId, userName, readOnly }) {
   const [editor, setEditor] = useState(null);
   const [status, setStatus] = useState(readOnly ? "session ended (read-only)" : "connecting");
+
+
+
+  const readOnlyRef = useRef(readOnly);
+  readOnlyRef.current = readOnly;
 
   useEffect(() => {
     if (!editor) return;
@@ -36,13 +41,26 @@ export default function CodeEditorPanel({ sessionId, userName, readOnly }) {
 
       // 2. Live sync only for sessions that haven't ended
       let provider = null;
-      if (!readOnly) {
+      if (!readOnlyRef.current) {
         provider = new WebsocketProvider(import.meta.env.VITE_WS_URL, sessionId, doc, {
           params: { token: getToken() },
         });
         provider.on("status", (e) => setStatus(e.status));
         provider.awareness.setLocalStateField("user", { name: userName });
+
+
+        provider.on("connection-close", (event)=>{
+                 if(event  && event.code === 4000){
+                     provider.disconnect();
+                     setStatus("session ended (read-only)");
+                     editor.updateOptions({ readOnly: true });
+                     onEnded?.();
+                 }
+
+        });
       }
+
+
 
       const binding = new MonacoBinding(
         doc.getText("code"),
@@ -54,7 +72,7 @@ export default function CodeEditorPanel({ sessionId, userName, readOnly }) {
       // 3. Save a snapshot 1s after the last change (local or remote)
       let timer;
       const onUpdate = () => {
-        if (readOnly) return;
+        if (readOnlyRef.current) return;
         clearTimeout(timer);
         timer = setTimeout(() => {
           sessionApi

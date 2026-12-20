@@ -33,7 +33,9 @@ export default function SessionRoomPage() {
           <span>Invite link: {window.location.origin}/join/{session.inviteCode}</span>
         )}
         {isMentor && session.status === "CREATED" && (
-          <button onClick={() => act(sessionApi.start)}>Start</button>
+          <button disabled={!session.student} onClick={() => act(sessionApi.start)}>
+            Start
+          </button>
         )}
         {isMentor && session.status !== "ENDED" && (
           <button onClick={() => act(sessionApi.end)}>End</button>
@@ -41,13 +43,22 @@ export default function SessionRoomPage() {
       </div>
 
       <div className="room">
-       <div className="panel editor">
-         <CodeEditorPanel
-           sessionId={session.id}
-           userName={user.name}
-           readOnly={session.status === "ENDED"}
-         />
-       </div>
+      <div className="panel editor">
+        {session.status === "CREATED" ? (
+          <p style={{ padding: 16 }}>
+            {isMentor
+              ? "Waiting for the student to join, then press Start."
+              : "Waiting for the mentor to start the session..."}
+          </p>
+        ) : (
+          <CodeEditorPanel
+            sessionId={session.id}
+            userName={user.name}
+            readOnly={session.status === "ENDED"}
+            onEnded={() => sessionApi.get(id).then((res) => setSession(res.data))}
+          />
+        )}
+      </div>
         <div className="panel chat">Chat</div>
         <div className="panel exec">Execution of code</div>
         <div className="panel video">Video</div>
