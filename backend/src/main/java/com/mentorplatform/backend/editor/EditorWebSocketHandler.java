@@ -2,6 +2,8 @@ package com.mentorplatform.backend.editor;
 
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.BinaryMessage;
+import org.springframework.web.socket.CloseStatus;
+import org.springframework.web.socket.WebSocketHandler;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.BinaryWebSocketHandler;
 
@@ -40,5 +42,16 @@ public class EditorWebSocketHandler extends BinaryWebSocketHandler {
 
     private UUID sessionId(WebSocketSession session) {
         return (UUID) session.getAttributes().get("sessionId");
+    }
+
+    public void closeRoom(UUID sessionId){
+        Set<WebSocketSession> room  = rooms.remove(sessionId);
+        if(room == null) return;
+
+        for(WebSocketSession s : room){
+            try{
+                if(s.isOpen()) s.close(new CloseStatus(4000, "Session ended"));
+            }catch(IOException ignored){}
+        }
     }
 }

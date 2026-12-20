@@ -11,6 +11,7 @@ import com.mentorplatform.backend.user.Role;
 import com.mentorplatform.backend.user.User;
 import com.mentorplatform.backend.user.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +25,7 @@ public class SessionService {
 
     private final SessionRepository sessionRepository;
     private final UserRepository userRepository;
+    private final ApplicationEventPublisher events;
 
 
     @Transactional
@@ -120,6 +122,7 @@ public class SessionService {
 
         session.setStatus(SessionStatus.ENDED);
         session.setEndedAt(Instant.now());
+        events.publishEvent(new SessionEndedEvent(sessionId));
         return SessionResponse.from(session);
     }
 

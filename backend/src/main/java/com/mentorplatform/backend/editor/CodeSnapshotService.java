@@ -29,8 +29,8 @@ public class CodeSnapshotService {
     @Transactional
     public void save(UUID userId, UUID sessionId, byte[] data) {
         Session session = sessionService.requireParticipantAccess(userId, sessionId);
-        if (session.getStatus() == SessionStatus.ENDED) {
-            throw new BadRequestException("Session has ended");
+        if (session.getStatus() != SessionStatus.ACTIVE) {
+            throw new BadRequestException("Session is not active");
         }
         if (data == null || data.length == 0) {
             throw new BadRequestException("Empty snapshot");

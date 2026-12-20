@@ -49,7 +49,7 @@ public class EditorHandshakeInterceptor implements HandshakeInterceptor {
              boolean isMentor = session.getMentor().getId().equals(userId);
              boolean isStudent = session.getStudent() != null
                      && session.getStudent().getId().equals(userId);
-             if ((!isMentor && !isStudent) || session.getStatus() == SessionStatus.ENDED) {
+             if ((!isMentor && !isStudent) || session.getStatus() != SessionStatus.ACTIVE) {
                  response.setStatusCode(HttpStatus.FORBIDDEN);
                  return false;
              }
