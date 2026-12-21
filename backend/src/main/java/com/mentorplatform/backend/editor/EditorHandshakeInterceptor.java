@@ -6,7 +6,6 @@ import com.mentorplatform.backend.session.Session;
 import com.mentorplatform.backend.session.SessionRepository;
 import com.mentorplatform.backend.session.SessionStatus;
 import lombok.RequiredArgsConstructor;
-import org.hibernate.query.NativeQuery;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.server.ServerHttpRequest;
 import org.springframework.http.server.ServerHttpResponse;

@@ -50,7 +50,7 @@ public class EditorWebSocketHandler extends BinaryWebSocketHandler {
 
         for(WebSocketSession s : room){
             try{
-                if(s.isOpen()) s.close(new CloseStatus(4000, "Session ended"));
+                if(s.isOpen()) s.close(new CloseStatus(4410, "Session ended"));
             }catch(IOException ignored){}
         }
     }
