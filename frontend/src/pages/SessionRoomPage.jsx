@@ -4,6 +4,8 @@ import { useAuth } from "../context/AuthContext";
 import { sessionApi } from "../api/sessionApi";
 import { errorMessage } from "../utils/errors";
 import CodeEditorPanel from "../components/room/CodeEditorPanel";
+import ChatPanel from "../components/room/ChatPanel";
+
 
 export default function SessionRoomPage() {
   const { id } = useParams();
@@ -11,9 +13,25 @@ export default function SessionRoomPage() {
   const [session, setSession] = useState(null);
   const [error, setError] = useState("");
 
+
+const refresh = () =>
+    sessionApi.get(id).then((res) => setSession(res.data));
+
+ useEffect(()=>{
+     refresh().catch((e)=> setError(errorMessage(e)));
+     },[id]);
+
+
+
+  // keep status and participants fresh until the session ends
   useEffect(() => {
-    sessionApi.get(id).then((res) => setSession(res.data)).catch((e) => setError(errorMessage(e)));
-  }, [id]);
+    if (!session || session.status === "ENDED") return;
+    const t = setInterval(() => {
+      refresh().catch((e) => console.error("Session poll failed", e));
+    }, 3000);
+    return () => clearInterval(t);
+  }, [id, session?.status]);
+
 
   const act = (fn) =>
     fn(id).then((res) => setSession(res.data)).catch((e) => setError(errorMessage(e)));
@@ -59,7 +77,9 @@ export default function SessionRoomPage() {
           />
         )}
       </div>
-        <div className="panel chat">Chat</div>
+        <div className="panel chat">
+          <ChatPanel sessionId={session.id} currentUserId={user.id} active={session.status === "ACTIVE"} />
+        </div>
         <div className="panel exec">Execution of code</div>
         <div className="panel video">Video</div>
       </div>

@@ -11,5 +11,6 @@ getCode: (id) => api.get(`/api/sessions/${id}/code`, { responseType: "arraybuffe
 saveCode: (id, buffer) =>
   api.put(`/api/sessions/${id}/code`, buffer, {
     headers: { "Content-Type": "application/octet-stream" },
-  })
+  }),
+messages: (id) => api.get(`/api/sessions/${id}/messages`)
 };

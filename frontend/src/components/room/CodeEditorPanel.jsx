@@ -7,14 +7,23 @@ import { getToken } from "../../utils/token";
 import { toArrayBuffer } from "../../utils/bytes";
 import { sessionApi } from "../../api/sessionApi";
 
-export default function CodeEditorPanel({ sessionId, userName, readOnly }) {
+export default function CodeEditorPanel({ sessionId, userName, readOnly , onEnded}) {
   const [editor, setEditor] = useState(null);
   const [status, setStatus] = useState(readOnly ? "session ended (read-only)" : "connecting");
+ const [ ended, setEnded] = useState(false);
+
+const locked = readOnly || ended;
+
+  const lockedRef = useRef(locked);
+  lockedRef.current = locked;
+
+  const onEndedRef = useRef(onEnded);
+  onEndedRef.current = onEnded;
 
 
-
-  const readOnlyRef = useRef(readOnly);
-  readOnlyRef.current = readOnly;
+ useEffect(() => {
+    if (readOnly) setStatus("session ended (read-only)");
+  }, [readOnly]);
 
   useEffect(() => {
     if (!editor) return;
@@ -41,7 +50,7 @@ export default function CodeEditorPanel({ sessionId, userName, readOnly }) {
 
       // 2. Live sync only for sessions that haven't ended
       let provider = null;
-      if (!readOnlyRef.current) {
+      if (!lockedRef.current) {
         provider = new WebsocketProvider(import.meta.env.VITE_WS_URL, sessionId, doc, {
           params: { token: getToken() },
         });
@@ -49,12 +58,11 @@ export default function CodeEditorPanel({ sessionId, userName, readOnly }) {
         provider.awareness.setLocalStateField("user", { name: userName });
 
 
-        provider.on("connection-close", (event)=>{
-                 if(event  && event.code === 4000){
-                     provider.disconnect();
+        provider.on("closed", ({code})=>{
+                 if(code === 4410){
+                     setEnded(true);
                      setStatus("session ended (read-only)");
-                     editor.updateOptions({ readOnly: true });
-                     onEnded?.();
+                    onEndedRef.current?.();
                  }
 
         });
@@ -72,7 +80,7 @@ export default function CodeEditorPanel({ sessionId, userName, readOnly }) {
       // 3. Save a snapshot 1s after the last change (local or remote)
       let timer;
       const onUpdate = () => {
-        if (readOnlyRef.current) return;
+        if (lockedRef.current) return;
         clearTimeout(timer);
         timer = setTimeout(() => {
           sessionApi
