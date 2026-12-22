@@ -6,7 +6,7 @@ import { errorMessage } from "../utils/errors";
 import CodeEditorPanel from "../components/room/CodeEditorPanel";
 import ChatPanel from "../components/room/ChatPanel";
 import ExecutionPanel from "../components/room/ExecutionPanel";
-
+import VideoPanel from "../components/room/VideoPanel";
 
 export default function SessionRoomPage() {
   const { id } = useParams();
@@ -86,7 +86,14 @@ const refresh = () =>
         <div className="panel exec">
           <ExecutionPanel doc={doc} userName={user.name} active={session.status === "ACTIVE"} />
         </div>
-        <div className="panel video">Video</div>
+       <div className="panel video">
+         <VideoPanel
+           sessionId={session.id}
+           currentUserId={user.id}
+           isMentor={isMentor}
+           active={session.status === "ACTIVE"}
+         />
+       </div>
       </div>
     </div>
   );
