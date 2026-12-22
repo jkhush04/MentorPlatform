@@ -48,3 +48,12 @@ button { padding: 8px 14px; cursor: pointer; }
 .chat-form { display: flex; gap: 6px; padding: 8px; border-top: 1px solid #d5d9de; }
 .chat-form input { min-width: 0; }
 
+.panel.exec { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+.exec-panel { display: flex; flex-direction: column; height: 100%; }
+.exec-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 10px; background: #eef0f3; font-size: 12px; }
+.exec-hint { margin-left: auto; color: #667; }
+.exec-output { flex: 1; overflow: auto; padding: 8px 10px; background: #1e1e1e; color: #d4d4d4; font-family: Consolas, "Courier New", monospace; font-size: 13px; }
+.exec-line { white-space: pre-wrap; word-break: break-word; }
+.exec-line.warn { color: #e5c07b; }
+.exec-line.error { color: #f48771; }
+.exec-empty { color: #888; }

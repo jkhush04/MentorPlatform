@@ -7,7 +7,7 @@ import { getToken } from "../../utils/token";
 import { toArrayBuffer } from "../../utils/bytes";
 import { sessionApi } from "../../api/sessionApi";
 
-export default function CodeEditorPanel({ sessionId, userName, readOnly , onEnded}) {
+export default function CodeEditorPanel({ sessionId, userName, readOnly , onEnded, onDocReady}) {
   const [editor, setEditor] = useState(null);
   const [status, setStatus] = useState(readOnly ? "session ended (read-only)" : "connecting");
  const [ ended, setEnded] = useState(false);
@@ -20,6 +20,9 @@ const locked = readOnly || ended;
   const onEndedRef = useRef(onEnded);
   onEndedRef.current = onEnded;
 
+  // (b) next to the other refs near the top
+  const onDocReadyRef = useRef(onDocReady);
+  onDocReadyRef.current = onDocReady;
 
  useEffect(() => {
     if (readOnly) setStatus("session ended (read-only)");
@@ -77,6 +80,9 @@ const locked = readOnly || ended;
         provider?.awareness
       );
 
+
+        onDocReadyRef.current?.(doc);
+
       // 3. Save a snapshot 1s after the last change (local or remote)
       let timer;
       const onUpdate = () => {
@@ -96,6 +102,7 @@ const locked = readOnly || ended;
         binding.destroy();
         provider?.destroy();
         doc.destroy();
+        onDocReadyRef.current?.(null);
       };
     })();
 

@@ -5,6 +5,7 @@ import { sessionApi } from "../api/sessionApi";
 import { errorMessage } from "../utils/errors";
 import CodeEditorPanel from "../components/room/CodeEditorPanel";
 import ChatPanel from "../components/room/ChatPanel";
+import ExecutionPanel from "../components/room/ExecutionPanel";
 
 
 export default function SessionRoomPage() {
@@ -12,6 +13,7 @@ export default function SessionRoomPage() {
   const { user } = useAuth();
   const [session, setSession] = useState(null);
   const [error, setError] = useState("");
+  const [doc, setDoc] = useState(null);
 
 
 const refresh = () =>
@@ -73,14 +75,17 @@ const refresh = () =>
             sessionId={session.id}
             userName={user.name}
             readOnly={session.status === "ENDED"}
-            onEnded={() => sessionApi.get(id).then((res) => setSession(res.data))}
+            onEnded={() => refresh().catch(()=>{})}
+            onDocReady={setDoc}
           />
         )}
       </div>
         <div className="panel chat">
           <ChatPanel sessionId={session.id} currentUserId={user.id} active={session.status === "ACTIVE"} />
         </div>
-        <div className="panel exec">Execution of code</div>
+        <div className="panel exec">
+          <ExecutionPanel doc={doc} userName={user.name} active={session.status === "ACTIVE"} />
+        </div>
         <div className="panel video">Video</div>
       </div>
     </div>
