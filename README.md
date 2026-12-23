@@ -193,4 +193,4 @@ MentorPlatform/
 - The JWT is stored in `localStorage` (simple, but exposed if the page has an XSS bug).
 - Code execution supports JavaScript only. Other languages would need a server-side sandbox.
 - Chat, video, and status each open their own STOMP connection. A shared connection would be cleaner.
-- To do: automated tests, refresh tokens, TURN server, deployment.
+- To do: automated tests, refresh tokens, TURN server.
