@@ -7,6 +7,8 @@ import CodeEditorPanel from "../components/room/CodeEditorPanel";
 import ChatPanel from "../components/room/ChatPanel";
 import ExecutionPanel from "../components/room/ExecutionPanel";
 import VideoPanel from "../components/room/VideoPanel";
+import { useSessionEvents } from "../hooks/useSessionEvents";
+
 
 export default function SessionRoomPage() {
   const { id } = useParams();
@@ -24,16 +26,9 @@ const refresh = () =>
      },[id]);
 
 
-
-  // keep status and participants fresh until the session ends
-  useEffect(() => {
-    if (!session || session.status === "ENDED") return;
-    const t = setInterval(() => {
-      refresh().catch((e) => console.error("Session poll failed", e));
-    }, 3000);
-    return () => clearInterval(t);
-  }, [id, session?.status]);
-
+useSessionEvents(id, !!session && session.status !== "ENDED", () => {
+  refresh().catch((e) => console.error("Session refresh failed", e));
+});
 
   const act = (fn) =>
     fn(id).then((res) => setSession(res.data)).catch((e) => setError(errorMessage(e)));
