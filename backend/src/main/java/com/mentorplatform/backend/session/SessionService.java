@@ -68,6 +68,7 @@ public class SessionService {
             throw new BadRequestException("This session already has a student.");
         }
         session.setStudent(findUser(studentId));
+        events.publishEvent(new SessionChangedEvent(session.getId(), SessionChange.JOINED));
         return SessionResponse.from(session);
 
     }
@@ -104,6 +105,7 @@ public class SessionService {
 
         session.setStatus(SessionStatus.ACTIVE);
         session.setStartedAt(Instant.now());
+        events.publishEvent(new SessionChangedEvent(session.getId(), SessionChange.STARTED));
         return SessionResponse.from(session);
     }
 
@@ -122,7 +124,7 @@ public class SessionService {
 
         session.setStatus(SessionStatus.ENDED);
         session.setEndedAt(Instant.now());
-        events.publishEvent(new SessionEndedEvent(sessionId));
+        events.publishEvent(new SessionChangedEvent(session.getId(), SessionChange.ENDED));
         return SessionResponse.from(session);
     }
 

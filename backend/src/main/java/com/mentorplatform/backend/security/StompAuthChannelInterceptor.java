@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
 public class StompAuthChannelInterceptor implements ChannelInterceptor {
 
     private static final Pattern SESSION_TOPIC =
-            Pattern.compile("^/topic/session/([0-9a-fA-F-]{36})/(chat|signal)$");
+            Pattern.compile("^/topic/session/([0-9a-fA-F-]{36})/(chat|signal|status)$");
 
     private final JwtService jwtService;
     private final SessionService sessionService;

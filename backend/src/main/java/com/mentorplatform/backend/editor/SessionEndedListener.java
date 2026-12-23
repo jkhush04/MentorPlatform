@@ -1,6 +1,7 @@
 package com.mentorplatform.backend.editor;
 
-import com.mentorplatform.backend.session.SessionEndedEvent;
+import com.mentorplatform.backend.session.SessionChange;
+import com.mentorplatform.backend.session.SessionChangedEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -13,7 +14,9 @@ public class SessionEndedListener {
 
 
     @TransactionalEventListener
-    public void onSessionEnded(SessionEndedEvent event){
-        handler.closeRoom(event.sessionId());
+    public void onSessionChanged(SessionChangedEvent event) {
+        if (event.change() == SessionChange.ENDED) {
+            handler.closeRoom(event.sessionId());
+        }
     }
 }
