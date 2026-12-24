@@ -14,7 +14,7 @@ export default function App(){
         <Navbar/>
         <Routes>
             <Route path="/login" element ={<LoginPage/>}/>
-            <Route path="/signup" element ={<LoginPage/>}/>
+            <Route path="/signup" element ={<SignupPage/>}/>
              <Route path="/" element = {<ProtectedRoute><DashboardPage/></ProtectedRoute>}/>
                <Route path="/join/:code"  element = {<ProtectedRoute><JoinPage/></ProtectedRoute>}/>
                 <Route path="/session/:id" element = {<ProtectedRoute><SessionRoomPage/></ProtectedRoute>}/>
